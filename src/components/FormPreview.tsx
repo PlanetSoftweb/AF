@@ -453,41 +453,48 @@ export const FormPreview = ({
       )}
 
       <div className="rounded-xl overflow-hidden" style={formStyle}>
-        <form onSubmit={handleSubmit} className="p-8">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 md:p-8 lg:p-10">
           {!showHeader && (
-            <>
-              <h1 className="text-2xl font-bold mb-2">{title}</h1>
-              {description && <p className="mb-6" style={{ opacity: 0.7 }}>{description}</p>}
-            </>
+            <div className="mb-8 sm:mb-10 md:mb-12">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-3 sm:mb-4 leading-tight">{title}</h1>
+              {description && (
+                <p className="text-base sm:text-lg md:text-xl text-gray-600 leading-relaxed max-w-3xl">
+                  {description}
+                </p>
+              )}
+            </div>
           )}
 
-          <div className="space-y-6">
+          <div className="space-y-5 sm:space-y-6 md:space-y-7">
             {elements.map((element) => (
               <div key={element.id}>
                 {element.type !== 'divider' && element.type !== 'heading' && element.type !== 'paragraph' && (
-                  <label className="block text-sm font-medium mb-1">
+                  <label className="block text-sm sm:text-base font-semibold mb-2 text-gray-700">
                     {element.label}
                     {element.required && <span className="text-red-500 ml-1">*</span>}
                   </label>
                 )}
                 {renderElement(element)}
                 {errors[element.id] && (
-                  <p className="mt-1 text-sm text-red-500">{errors[element.id]}</p>
+                  <p className="mt-2 text-sm text-red-500 flex items-center gap-1">
+                    <span>⚠️</span>
+                    {errors[element.id]}
+                  </p>
                 )}
               </div>
             ))}
           </div>
 
-          <div className="mt-6">
+          <div className="mt-8 sm:mt-10 md:mt-12">
             <button
               type="submit"
-              className="w-full flex justify-center items-center px-6 py-3 border border-transparent text-base font-medium text-white shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2"
+              className="w-full flex justify-center items-center px-6 sm:px-8 py-3 sm:py-4 md:py-5 border border-transparent text-base sm:text-lg font-semibold text-white shadow-lg hover:shadow-xl transform hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-offset-2"
               style={{
                 backgroundColor: style.buttonColor,
                 borderRadius: style.borderRadius,
               }}
             >
-              <Check className="h-5 w-5 mr-2" />
+              <Check className="h-5 w-5 sm:h-6 sm:w-6 mr-2 sm:mr-3" />
               Submit Form
             </button>
           </div>
