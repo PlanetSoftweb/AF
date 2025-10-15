@@ -9,7 +9,9 @@ import {
   Copy, 
   Settings2,
   Pencil,
-  Check
+  Check,
+  Star,
+  Upload
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -53,14 +55,14 @@ const EditableElement = ({
   };
 
   const renderInput = () => {
-    const baseClasses = 'w-full px-4 py-3 border-2 rounded-lg transition-all';
-    const hoverClasses = isHovered || isSelected ? 'border-blue-400 bg-blue-50/10' : 'border-gray-300';
+    const baseClasses = 'w-full px-4 py-3 bg-white border-2 border-gray-200 rounded-xl transition-all placeholder-gray-400';
+    const hoverClasses = isHovered || isSelected ? 'border-blue-400 ring-2 ring-blue-100' : '';
     
     const inputStyles = {
       borderRadius: element.style?.borderRadius ? `${element.style.borderRadius}px` : style.borderRadius,
       padding: element.style?.padding ? `${element.style.padding}px` : undefined,
-      backgroundColor: element.style?.backgroundColor,
-      color: element.style?.textColor || style.textColor,
+      backgroundColor: element.style?.backgroundColor || '#ffffff',
+      color: element.style?.textColor || '#1f2937',
       textAlign: element.style?.textAlign || 'left',
       borderColor: element.style?.borderColor,
       borderWidth: element.style?.borderWidth ? `${element.style.borderWidth}px` : undefined,
@@ -71,10 +73,11 @@ const EditableElement = ({
       case 'email':
       case 'number':
       case 'phone':
+      case 'url':
         return (
           <input
             type={element.type}
-            placeholder={element.placeholder}
+            placeholder={element.placeholder || `Enter ${element.type}...`}
             className={`${baseClasses} ${hoverClasses}`}
             style={inputStyles}
             disabled
@@ -85,7 +88,7 @@ const EditableElement = ({
         return (
           <textarea
             placeholder={element.placeholder}
-            className={`${baseClasses} ${hoverClasses}`}
+            className={`${baseClasses} ${hoverClasses} resize-none`}
             rows={4}
             style={inputStyles}
             disabled
@@ -94,8 +97,19 @@ const EditableElement = ({
 
       case 'select':
         return (
-          <select className={`${baseClasses} ${hoverClasses}`} style={inputStyles} disabled>
-            <option value="">Select an option</option>
+          <select 
+            className={`${baseClasses} ${hoverClasses} appearance-none bg-white`} 
+            style={{
+              ...inputStyles,
+              backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e")`,
+              backgroundPosition: 'right 0.5rem center',
+              backgroundRepeat: 'no-repeat',
+              backgroundSize: '1.5em 1.5em',
+              paddingRight: '2.5rem'
+            }}
+            disabled
+          >
+            <option value="">{element.placeholder || 'Select an option'}</option>
             {element.options?.map((option: string, index: number) => (
               <option key={index} value={option}>{option}</option>
             ))}
@@ -104,11 +118,13 @@ const EditableElement = ({
 
       case 'radio':
         return (
-          <div className="space-y-2">
+          <div className={`grid grid-cols-${element.style?.columns || 1} gap-3`}>
             {element.options?.map((option: string, index: number) => (
-              <label key={index} className="flex items-center gap-2 cursor-pointer" style={{ color: style.textColor }}>
-                <div className={`w-5 h-5 rounded-full border-2 ${isHovered || isSelected ? 'border-blue-500' : 'border-gray-300'}`}></div>
-                <span>{option}</span>
+              <label key={index} className="flex items-center p-4 border-2 border-gray-200 rounded-xl hover:border-blue-400 hover:bg-blue-50 cursor-pointer transition-all group">
+                <div className="w-5 h-5 rounded-full border-2 border-gray-300 group-hover:border-blue-500 flex items-center justify-center">
+                  <div className="w-2.5 h-2.5 rounded-full bg-blue-600 opacity-0 group-hover:opacity-100"></div>
+                </div>
+                <span className="ml-3 text-gray-700 font-medium group-hover:text-blue-700">{option}</span>
               </label>
             ))}
           </div>
@@ -116,34 +132,76 @@ const EditableElement = ({
 
       case 'checkbox':
         return (
-          <div className="space-y-2">
+          <div className={`grid grid-cols-${element.style?.columns || 1} gap-3`}>
             {element.options?.map((option: string, index: number) => (
-              <label key={index} className="flex items-center gap-2 cursor-pointer" style={{ color: style.textColor }}>
-                <div className={`w-5 h-5 rounded border-2 ${isHovered || isSelected ? 'border-blue-500' : 'border-gray-300'}`}></div>
-                <span>{option}</span>
+              <label key={index} className="flex items-center p-4 border-2 border-gray-200 rounded-xl hover:border-blue-400 hover:bg-blue-50 cursor-pointer transition-all group">
+                <div className="w-5 h-5 rounded border-2 border-gray-300 group-hover:border-blue-500 flex items-center justify-center">
+                  <Check className="h-3 w-3 text-blue-600 opacity-0 group-hover:opacity-100" />
+                </div>
+                <span className="ml-3 text-gray-700 font-medium group-hover:text-blue-700">{option}</span>
               </label>
             ))}
           </div>
         );
 
       case 'date':
-        return <input type="date" className={`${baseClasses} ${hoverClasses}`} style={inputStyles} disabled />;
+        return (
+          <input 
+            type="date" 
+            className={`${baseClasses} ${hoverClasses}`} 
+            style={{
+              ...inputStyles,
+              colorScheme: 'light'
+            }}
+            value="2024-01-01"
+            disabled 
+          />
+        );
 
       case 'time':
-        return <input type="time" className={`${baseClasses} ${hoverClasses}`} style={inputStyles} disabled />;
+        return (
+          <input 
+            type="time" 
+            className={`${baseClasses} ${hoverClasses}`} 
+            style={{
+              ...inputStyles,
+              colorScheme: 'light'
+            }}
+            value="12:00"
+            disabled 
+          />
+        );
 
       case 'file':
         return (
-          <div className={`${baseClasses} ${hoverClasses} py-8 text-center`} style={inputStyles}>
-            <p className="text-gray-500">📎 Click to upload file</p>
+          <div>
+            <label
+              className="flex items-center justify-center w-full px-4 py-8 bg-white border-2 border-gray-200 rounded-xl cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-all group"
+              style={inputStyles}
+            >
+              <Upload className="h-5 w-5 mr-2 text-gray-400 group-hover:text-blue-500" />
+              <span className="text-gray-600 group-hover:text-blue-700">Choose files</span>
+            </label>
           </div>
         );
 
       case 'rating':
         return (
           <div className="flex gap-2">
-            {[1, 2, 3, 4, 5].map((star) => (
-              <span key={star} className={`text-3xl ${isHovered || isSelected ? 'text-yellow-400' : 'text-gray-300'}`}>★</span>
+            {[1, 2, 3, 4, 5].map((rating) => (
+              <button
+                key={rating}
+                type="button"
+                className="transition-all hover:scale-110"
+              >
+                <Star
+                  className={`h-8 w-8 ${
+                    isHovered || isSelected
+                      ? 'text-yellow-400 fill-yellow-400'
+                      : 'text-gray-300 fill-gray-300'
+                  }`}
+                />
+              </button>
             ))}
           </div>
         );
@@ -172,6 +230,117 @@ const EditableElement = ({
           >
             {element.content}
           </p>
+        );
+
+      case 'datetime':
+        return (
+          <input 
+            type="datetime-local" 
+            className={`${baseClasses} ${hoverClasses}`} 
+            style={{
+              ...inputStyles,
+              colorScheme: 'light'
+            }}
+            value="2024-01-01T12:00"
+            disabled 
+          />
+        );
+
+      case 'toggle':
+        return (
+          <label className="relative inline-flex items-center cursor-pointer">
+            <input
+              type="checkbox"
+              checked={false}
+              className="sr-only peer"
+              disabled
+            />
+            <div className="w-14 h-7 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[4px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-blue-600"></div>
+            <span className="ml-3 text-sm font-medium text-gray-700">
+              {isHovered || isSelected ? 'On' : 'Off'}
+            </span>
+          </label>
+        );
+
+      case 'color':
+        return (
+          <div className="flex items-center gap-4">
+            <div className="relative">
+              <input
+                type="color"
+                value="#3b82f6"
+                className="h-12 w-24 border-2 border-gray-200 rounded-xl cursor-pointer overflow-hidden"
+                style={inputStyles}
+                disabled
+              />
+            </div>
+            <div className="flex-1">
+              <input
+                type="text"
+                value="#3b82f6"
+                placeholder="#000000"
+                className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl bg-white text-gray-900 font-mono"
+                style={inputStyles}
+                disabled
+              />
+            </div>
+          </div>
+        );
+
+      case 'range':
+        return (
+          <div className="space-y-3">
+            <input
+              type="range"
+              min={element.validation?.min || 0}
+              max={element.validation?.max || 100}
+              step={element.validation?.step || 1}
+              value={50}
+              className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+              disabled
+            />
+            <div className="flex justify-between text-sm text-gray-600">
+              <span>{element.validation?.min || 0}</span>
+              <span className="font-semibold text-blue-600">50</span>
+              <span>{element.validation?.max || 100}</span>
+            </div>
+          </div>
+        );
+
+      case 'tags':
+        return (
+          <div className="flex flex-wrap gap-2 p-3 border-2 border-gray-200 rounded-xl min-h-[52px] bg-white">
+            <span className="inline-flex items-center gap-1 px-3 py-1 bg-blue-100 text-blue-700 rounded-lg text-sm font-medium">
+              Sample Tag
+              <X className="h-3 w-3" />
+            </span>
+            <input
+              type="text"
+              placeholder={element.placeholder || 'Add tags...'}
+              className="flex-1 min-w-[120px] outline-none text-gray-900 placeholder-gray-400"
+              disabled
+            />
+          </div>
+        );
+
+      case 'image':
+        return (
+          element.style?.imageUrl ? (
+            <img
+              src={element.style.imageUrl}
+              alt={element.label}
+              className="rounded-lg"
+              style={{
+                width: element.style.width || '100%',
+                height: element.style.height || 'auto',
+                ...inputStyles
+              }}
+            />
+          ) : (
+            <div className="w-full h-48 bg-gray-100 border-2 border-gray-200 rounded-xl flex items-center justify-center">
+              <span className="text-gray-400">Image placeholder</span>
+            </div>
+          )
         );
 
       case 'divider':

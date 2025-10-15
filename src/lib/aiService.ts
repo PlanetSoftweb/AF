@@ -28,7 +28,13 @@ export const generateFormWithAI = async (prompt: string) => {
       temperature: 0.7,
     });
 
-    const formStructure = JSON.parse(response.choices[0].message.content || '{}');
+    let formStructure;
+    try {
+      formStructure = JSON.parse(response.choices[0].message.content || '{}');
+    } catch (parseError) {
+      console.error('Error parsing AI response:', parseError);
+      throw new Error('Failed to parse AI response. Please try again.');
+    }
     
     // Ensure each element has an id
     if (formStructure.elements) {
